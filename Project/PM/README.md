@@ -67,6 +67,9 @@
 | 文档 | 内容 |
 |------|------|
 | [agent-platform-prd.md](Project/agent-platform-prd.md) | Agent 任务自动化执行平台 PRD(V1.3) |
+| [mcp.md](Project/mcp.md) | MCP 外部工具/设备调用链路、工具 schema 与错误分级 |
+| [rag.md](Project/rag.md) | RAG 知识检索链路、切分与选型、实验报告检索与评测 |
+| [skill.md](Project/skill.md) | Skill 包结构、两段式动态加载、算法类 Skill 与治理 |
 
 ---
 
