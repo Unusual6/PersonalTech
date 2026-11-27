@@ -66,10 +66,24 @@
 
 | 文档 | 内容 |
 |------|------|
-| [agent-platform-prd.md](Project/agent-platform-prd.md) | Agent 任务自动化执行平台 PRD(V1.3) |
-| [mcp.md](Project/mcp.md) | MCP 外部工具/设备调用链路、工具 schema 与错误分级 |
-| [rag.md](Project/rag.md) | RAG 知识检索链路、切分与选型、实验报告检索与评测 |
-| [skill.md](Project/skill.md) | Skill 包结构、两段式动态加载、算法类 Skill 与治理 |
+| [agent-platform-prd.md](basic/agent-platform-prd.md) | Agent 任务自动化执行平台 PRD(V1.3) |
+
+---
+
+## AI 技术文档 (Project/AI/)
+
+按处理链路顺序阅读：从执行引擎到能力封装，再到验证与优化。
+
+| 层 | 文档 | 核心内容 |
+|----|------|----------|
+| **主干** | [agent.md](../AI/agent.md) | Agent 架构、State 分层、状态图编排、中断恢复、模型选型与成本 |
+| **理解** | [planning.md](../AI/planning.md) | 意图 schema、澄清策略、DAG 拆解、拆解粒度、重规划 |
+| **编排** | [skill.md](../AI/skill.md) | Skill 包结构、两段式动态加载、算法类 Skill、治理与下线 |
+| **接入** | [mcp.md](../AI/mcp.md) | MCP 握手与调用链路、工具 schema、入参去重、错误分级 |
+| **知识** | [rag.md](../AI/rag.md) | 两类知识库、切分与选型、检索链路、实验报告检索与评测 |
+| **风控** | [hitl.md](../AI/hitl.md) | 四档风险分级、确认界面设计、中断恢复、黑名单与信任授权 |
+| **验证** | [eval.md](../AI/eval.md) | 成功率五种口径、Trace 埋点、四类归因、评测集与监控看板 |
+| **优化** | [bo.md](../AI/bo.md) | 代理模型与采集函数、参数空间、产品化决策、数字口径 |
 
 ---
 
@@ -77,5 +91,6 @@
 
 | 文档 | 内容 |
 |------|------|
-| [resume.md](resume.md) | 产品经理简历撰写指南 |
+| [resume/pm.md](../resume/pm.md) | 产品经理简历（主投版本） |
+| [resume/al.md](../resume/al.md) | 算法方向简历（同一项目，算法视角） |
 | [todo.md](todo.md) | 待办清单与学习规划 |

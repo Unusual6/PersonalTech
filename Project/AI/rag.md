@@ -1,6 +1,6 @@
 # RAG：项目中的知识检索链路
 
-> 分层说明：第 3-6 节的参数、模型、切分策略均来自已跑通的 [rag_demo/rag_demo.py](../rag_demo/rag_demo.py)，可直接演示；第 7-8 节的实验报告检索与评测体系为**设计规范**，尚未全量落地。引用 PRD 处以 [agent-platform-prd.md](agent-platform-prd.md) 为准。
+> 分层说明：第 3-6 节的参数、模型、切分策略均来自已跑通的 [rag_demo/rag_demo.py](../../rag_demo/rag_demo.py)，可直接演示；第 7-8 节的实验报告检索与评测体系为**设计规范**，尚未全量落地。引用 PRD 处以 [agent-platform-prd.md](../PM/basic/agent-platform-prd.md) 为准。
 
 ## 1. 一句话定位
 

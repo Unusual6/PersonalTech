@@ -1,6 +1,6 @@
 # Skill：设备与算法能力如何被动态加载
 
-> 分层说明：SKILL.md 作为知识源被 [rag_demo.py](../rag_demo/rag_demo.py) 真实索引，这一点可直接演示；Skill 目录结构、加载流程、handler 代码为**项目接入规范与骨架**，业务实现以实际代码为准。
+> 分层说明：SKILL.md 作为知识源被 [rag_demo.py](../../rag_demo/rag_demo.py) 真实索引，这一点可直接演示；Skill 目录结构、加载流程、handler 代码为**项目接入规范与骨架**，业务实现以实际代码为准。
 
 ## 1. 一句话定位
 
