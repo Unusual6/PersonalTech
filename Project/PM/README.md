@@ -66,7 +66,7 @@
 
 | 文档 | 内容 |
 |------|------|
-| [agent-platform-prd.md](basic/agent-platform-prd.md) | Agent 任务自动化执行平台 PRD(V1.3) |
+| [agent-platform-prd.md](basic/agent-platform-prd.md) | AI4S 黑灯实验室 Agent 平台 PRD(V1.3) |
 
 ---
 
