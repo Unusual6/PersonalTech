@@ -1,2 +1,5 @@
 # MCP 官方 Python SDK：ClientSession（client.py）与 FastMCP（server.py）都来自这里
 mcp>=1.10,<2
+
+# Streamable HTTP 形态（server_http.py）的 ASGI 服务器；stdio 形态不需要
+uvicorn>=0.30
