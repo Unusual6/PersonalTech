@@ -1,0 +1,35 @@
+%% 三模块动态注册（Markdown 版源码，对应 device-register-flow.png）
+%% laga / iot / 边缘组件的实例化参数，全部来自「用户数据库 · device 表」的一行 + 型号模板。
+flowchart TB
+    U["用户提交设备 JSON<br/>型号标识 / 实例名 / 连接字段 / 凭据引用 / 归属"]
+    TBL[("用户数据库 · device 表<br/>一行 = 一台设备，owner 即归属")]
+    TPL[("型号模板库（平台侧，用户不可写）<br/>capabilities · limits · protocol · edge_artifact")]
+    SNAP["校验 + 合成生效配置 config_snapshot<br/>类型/必填/limits 越界即拒，结果只读并带快照 ID"]
+
+    subgraph MOD["三模块分别读数、各自实例化"]
+        L["laga · 编排工作流实例<br/>读 instance_id · model_ref · procedure_set · owner<br/>产物 workflow_id + 分步状态"]
+        I["iot · 实例网关<br/>读 instance_id · endpoint · credential_ref · protocol_version<br/>产物 channel_id + 实例路由"]
+        E["边缘组件 · 驱动绑定<br/>读 model_ref · edge_artifact · credential_ref<br/>产物 edge_binding + 版本校验"]
+    end
+
+    U --> TBL
+    TBL --> SNAP
+    TPL --> SNAP
+    SNAP -->|"同一行数据"| L
+    SNAP --> I
+    SNAP --> E
+
+    L --> H["await_handshake<br/>iot 收到边缘首包即触发"]
+    I --> H
+    E --> H
+    H --> SC["五项自检<br/>设备可达 / 平台连通 / 凭据有效 / 协议版本 / 参数可接受"]
+    SC --> ON["mark_online<br/>置在线，通知 owner，北向工具可用"]
+
+    I -. "失败" .-> RB["rollback 撤销已注册项<br/>幂等重试，不留半成品"]:::bad
+    H -. "超时" .-> AW["awaiting_edge<br/>等用户装好边缘组件续跑"]:::bad
+
+    BOUND["「动态」= 按行实例化 + 参数绑定，不是运行时生成代码<br/>生成逻辑是平台受审代码，表里只有参数"]:::note
+    BOUND -.-> MOD
+
+    classDef bad fill:#FBEFEF,stroke:#D6010F,color:#99010B,stroke-dasharray:4 3
+    classDef note fill:#F7F7F7,stroke:#DEDDDD,color:#4A4A4A
