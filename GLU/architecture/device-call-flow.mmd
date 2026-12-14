@@ -1,0 +1,45 @@
+%% 新设备注册后的调用流程（Markdown 版源码，对应 device-call-flow.png）
+%% 核心：设备参数不写死在 laga 子图，每次调用按 device_ref 从用户数据库读，
+%%       与实验请求解析出的实验参数合成「一次设备实验请求」。
+flowchart TD
+    U["用户下发实验请求<br/>自然语言 + 目标设备（实例名/别名）"]
+    M["主 Agent 意图识别与抽参<br/>device_ref + 原始参数（未校验）"]
+
+    subgraph ASM["运行时装配 · 每次重新读库，不写死"]
+        DB[("用户数据库<br/>设备 JSON：连接 / 凭据引用 / 归属")]
+        CTX[("会话上下文<br/>身份 / 权限 / 共享范围")]
+        TPL[("型号模板库<br/>capabilities · limits · 协议")]
+        R1["按 device_ref 查库，取已接入设备的参数<br/>设备 JSON + 型号模板；查无此设备即拒绝"]
+        R2["合并与归一化<br/>请求参数 + 设备参数 + 模板默认值 → 结构化 params"]
+        DB --> R1
+        CTX --> R1
+        TPL --> R1
+        R1 --> R2
+    end
+
+    U --> M --> R1
+    R2 --> V{"校验<br/>类型 · 必填 · limits 越界"}
+    V -- "不通过" --> REJ["拒绝 · 终止<br/>返回可读原因；设备未收到任何指令"]
+    V -- "通过" --> SNAP["生成不可变快照 config_snapshot<br/>审计与回滚的基准"]
+    SNAP --> REQ["合成一次设备实验请求<br/>request_id · instance_id · procedure<br/>params · snapshot_id · 幂等键 · deadline"]
+    REQ --> LOCK{"实例锁 + 幂等检查"}
+    LOCK -- "占用 / 重复" --> WAIT["排队 或 直接返回已有结果"]
+
+    subgraph EXE["执行链 · 子图只编排，没有型号数值"]
+        LAGA["laga 通用 procedure<br/>加载步骤 → 逐 operation 调用"]
+        IOT["iot 网关<br/>路由 / 鉴权 / 下发"]
+        EDGE["边缘驱动<br/>limits 二次校验 + 状态校验"]
+        DEV["实物设备"]
+        LAGA --> IOT --> EDGE --> DEV
+    end
+
+    LOCK -- "获得锁" --> LAGA
+    DEV --> RES["回执 / 状态 / 测量数据 → 归一化"]
+    RES --> SAVE[("写库 + 审计日志")]
+    SAVE --> BACK["返回用户"]
+    WAIT --> BACK
+
+    BAD["反例（现状）：型号参数写死在 laga 子图<br/>新增型号要改代码 + 发版；同型号多台无法各用参数"]:::bad
+    BAD -. "禁止" .-> LAGA
+
+    classDef bad fill:#FBEFEF,stroke:#D6010F,color:#99010B,stroke-dasharray:4 3
