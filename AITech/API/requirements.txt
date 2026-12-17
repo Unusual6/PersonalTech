@@ -1,0 +1,6 @@
+# 服务端：FastAPI（自带 Pydantic 校验与 OpenAPI 文档） + ASGI 服务器 uvicorn
+fastapi>=0.110,<1
+uvicorn>=0.30
+
+# 客户端：httpx（同步/异步通用，requests 的现代替代）
+httpx>=0.27

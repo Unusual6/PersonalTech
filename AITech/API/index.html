@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Task API - 最小前端演示</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 860px; margin: 32px auto; padding: 0 16px; line-height: 1.6; }
+    h1 { font-size: 20px; }
+    section { border: 1px solid #8884; border-radius: 8px; padding: 16px; margin: 16px 0; }
+    h2 { font-size: 15px; margin: 0 0 12px; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, button { font: inherit; padding: 6px 10px; }
+    input { flex: 1; min-width: 160px; }
+    button { cursor: pointer; }
+    pre { background: #8881; padding: 10px; border-radius: 6px; overflow: auto; font-size: 12px; margin: 10px 0 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8884; }
+    th { font-weight: 600; }
+    .error { color: #d33; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Lab Task API 最小前端演示</h1>
+  <p>页面由 <code>server.py</code> 在 <code>/</code> 同源下发，全部请求用原生 <code>fetch</code>，无任何框架依赖。</p>
+
+  <section>
+    <h2>POST /api/v1/tasks 创建任务</h2>
+    <form id="create-form">
+      <input name="device_id" value="liquid-handler-01" required placeholder="device_id" />
+      <input name="command" value="transfer_liquid" required placeholder="command" />
+      <button type="submit">创建</button>
+    </form>
+    <pre id="post-result">提交后在这里显示 201 响应体</pre>
+  </section>
+
+  <section>
+    <h2>GET /api/v1/tasks 任务列表</h2>
+    <button id="refresh" type="button">刷新</button>
+    <table>
+      <thead>
+        <tr><th>id</th><th>device_id</th><th>command</th><th>status</th><th>created_at</th></tr>
+      </thead>
+      <tbody id="task-rows"></tbody>
+    </table>
+  </section>
+
+  <p id="error" class="error"></p>
+
+  <script>
+    // 同源部署（python server.py 后访问 http://127.0.0.1:8000/）时留空即可；
+    // 页面单独起服务时改成后端地址，如 "http://127.0.0.1:8000"（依赖后端 CORS 放行）
+    const API_BASE = "";
+
+    const $ = (id) => document.getElementById(id);
+
+    // 统一请求封装：非 2xx 统一抛错，页面只关心成功数据或可展示的错误信息
+    async function request(path, options = {}) {
+      const res = await fetch(API_BASE + path, options);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${JSON.stringify(data)}`);
+      return data;
+    }
+
+    // GET：查询列表并用 DOM API 渲染（textContent 赋值，天然防 XSS）
+    async function loadTasks() {
+      const { total, items } = await request("/api/v1/tasks?limit=20");
+      const tbody = $("task-rows");
+      tbody.replaceChildren();
+      for (const task of items) {
+        const tr = document.createElement("tr");
+        for (const key of ["id", "device_id", "command", "status", "created_at"]) {
+          const td = document.createElement("td");
+          td.textContent = task[key];
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+      if (items.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.textContent = `共 ${total} 条，暂无数据`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+
+    // POST：表单 → JSON 请求体；成功是 201，返回创建后的完整资源，随后刷新列表
+    $("create-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      $("error").textContent = "";
+      const form = new FormData(event.target);
+      try {
+        const task = await request("/api/v1/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            device_id: form.get("device_id"),
+            command: form.get("command"),
+            params: {},
+          }),
+        });
+        $("post-result").textContent = JSON.stringify(task, null, 2);
+        await loadTasks();
+      } catch (err) {
+        $("error").textContent = "创建失败：" + err.message;
+      }
+    });
+
+    $("refresh").addEventListener("click", async () => {
+      $("error").textContent = "";
+      try {
+        await loadTasks();
+      } catch (err) {
+        $("error").textContent = "查询失败：" + err.message;
+      }
+    });
+
+    // 首次打开页面即拉取列表
+    loadTasks().catch((err) => ($("error").textContent = "查询失败：" + err.message));
+  </script>
+</body>
+</html>
